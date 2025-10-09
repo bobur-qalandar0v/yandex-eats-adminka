@@ -3,11 +3,14 @@ import React, { useEffect, useState } from "react";
 import { API } from "../../API";
 import { urls } from "../../constants/urls";
 import { useNavigate } from "react-router-dom";
+import ShopDrawer from "./ShopDrawer";
 
 function ProductsPage() {
   const navigate = useNavigate();
 
+  const [open, setOpen] = useState(false);
   const [products, setProducts] = useState([]);
+  const [editingData, setEditingData] = useState(null);
 
   const getProducts = () => {
     API.get(`${urls.products.get}`).then((res) => {
@@ -15,8 +18,29 @@ function ProductsPage() {
     });
   };
 
+  const showDrawer = () => {
+    setOpen(true);
+  };
+
+  const CloseDrawer = () => {
+    setOpen(false);
+  };
+
+  const handleEditShop = (data) => {
+    showDrawer();
+    setEditingData(data);
+  };
+
+  const handleDeleteShop = (data) => {
+    API.delete(urls.products.delete(data.id)).then((res) => {
+      if (res.status == 200) {
+        getProducts();
+      }
+    });
+  };
+
   const handleView = (record) => {
-    navigate(`/products/${record.id}`, { state: { product: record } });
+    navigate(`/products/${record.id}`);
   };
 
   useEffect(() => {
@@ -66,7 +90,7 @@ function ProductsPage() {
           <Button
             color="primary"
             variant="outlined"
-            onClick={() => handleEdit(record)}
+            onClick={() => handleEditShop(record)}
           >
             Edit
           </Button>
@@ -75,14 +99,14 @@ function ProductsPage() {
             description="Are you sure to delete this product?"
             okText="Yes"
             cancelText="No"
-            onConfirm={() => handleDelete(record)}
+            onConfirm={() => handleDeleteShop(record)}
           >
             <Button color="danger" variant="outlined">
               Delete
             </Button>
           </Popconfirm>
           <Button
-            color="orange"
+            color="green"
             variant="outlined"
             onClick={() => handleView(record)}
           >
@@ -95,15 +119,21 @@ function ProductsPage() {
 
   return (
     <>
-      {/* <Button
+      <Button
         type="primary"
         style={{ marginBottom: 24, float: "right" }}
-      >Add </Button> */}
-      <Table
-        columns={columns}
-        dataSource={products}
-        rowKey={"id"}
-        style={{ height: "100%", overflowY: "scroll" }}
+        onClick={showDrawer}
+      >
+        + Add Shop
+      </Button>
+      <Table columns={columns} dataSource={products} rowKey={"id"} />
+
+      <ShopDrawer
+        open={open}
+        onClose={CloseDrawer}
+        getProducts={getProducts}
+        editingData={editingData}
+        setEditingData={setEditingData}
       />
     </>
   );

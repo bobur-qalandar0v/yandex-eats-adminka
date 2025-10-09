@@ -3,17 +3,28 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { API } from "../../API";
 import { urls } from "../../constants/urls";
+import ProductDrawer from "./ProductDrawer";
 
 const { Title } = Typography;
 
 function ProductDetailPage() {
   const { id } = useParams();
-  const location = useLocation();
+
   const [product, setProduct] = useState([]);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [types, setTypes] = useState([]);
 
-  // Faqat kerak bo‘lsa productni API orqali olib kel
+  const [open, setOpen] = useState(false);
+  const [editingData, setEditingData] = useState(null);
+
+  const showDrawer = () => {
+    setOpen(true);
+  };
+
+  const closeDrawer = () => {
+    setOpen(false);
+  };
+
   const fetchProduct = async () => {
     const res = await API.get(`${urls.products.get}/${id}`);
     setProduct(res.data?.foods);
@@ -21,12 +32,30 @@ function ProductDetailPage() {
     setTypes(res.data?.types);
   };
 
-  //   console.log("related", relatedProducts);
-  //   console.log("product", product);
+  const handleEditProduct = (data) => {
+    setEditingData(data);
+    showDrawer();
+  };
+
+  const handleDeleteProduct = async (productId) => {
+    try {
+      const res = await API.get(`${urls.products.get}/${id}`);
+      const oldFoods = res.data?.foods || [];
+
+      const updataFoods = oldFoods.filter((food) => food.id !== productId);
+
+      await API.patch(`${urls.products.foods.edit(id)}`, {
+        foods: updataFoods,
+      });
+
+      fetchProduct();
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   useEffect(() => {
     fetchProduct();
-    // fetchRelatedProducts();
   }, []);
 
   const columns = [
@@ -63,70 +92,6 @@ function ProductDetailPage() {
           />
         );
       },
-    },
-  ];
-
-  const relatedProductsColumns = [
-    {
-      title: "ID",
-      dataIndex: "id",
-      width: 60,
-    },
-    {
-      title: "Nomi",
-      dataIndex: "name",
-    },
-    {
-      title: "Turkum (type)",
-      dataIndex: "type",
-    },
-    {
-      title: "Narxi",
-      dataIndex: "price",
-      render: (price) => `${price} ₽`,
-    },
-    {
-      title: "Og'irligi",
-      dataIndex: "weight",
-      render: (weight) => weight || "Noma'lum",
-    },
-    {
-      title: "Rasm",
-      dataIndex: "image",
-      render: (image) => (
-        <Image
-          width={60}
-          height={60}
-          src={image}
-          style={{ objectFit: "cover" }}
-        />
-      ),
-    },
-    {
-      title: "Amallar",
-      dataIndex: "actions",
-      render: (_, record) => (
-        <Space size="middle">
-          <Button
-            color="primary"
-            variant="outlined"
-            // onClick={() => handleEditType(record)}
-          >
-            Edit
-          </Button>
-          <Popconfirm
-            title="Delete"
-            description="Are you sure delete this type"
-            okText="Yes"
-            cancelText="No"
-            // onConfirm={() => handleDeleteType(record.id)}
-          >
-            <Button color="danger" variant="outlined">
-              Delete
-            </Button>
-          </Popconfirm>
-        </Space>
-      ),
     },
   ];
 
@@ -167,6 +132,68 @@ function ProductDetailPage() {
     },
   ];
 
+  const relatedProductsColumns = [
+    {
+      title: "ID",
+      dataIndex: "id",
+      width: 60,
+    },
+    {
+      title: "Nomi",
+      dataIndex: "name",
+    },
+    {
+      title: "Turkum (type)",
+      dataIndex: "type",
+    },
+    {
+      title: "Narxi",
+      dataIndex: "price",
+    },
+    {
+      title: "Og'irligi",
+      dataIndex: "weight",
+    },
+    {
+      title: "Rasm",
+      dataIndex: "image",
+      render: (image) => (
+        <Image
+          width={60}
+          height={60}
+          src={image}
+          style={{ objectFit: "cover" }}
+        />
+      ),
+    },
+    {
+      title: "Amallar",
+      dataIndex: "actions",
+      render: (_, record) => (
+        <Space size="middle">
+          <Button
+            color="primary"
+            variant="outlined"
+            onClick={() => handleEditProduct(record)}
+          >
+            Edit
+          </Button>
+          <Popconfirm
+            title="Delete"
+            description="Are you sure delete this type"
+            okText="Yes"
+            cancelText="No"
+            onConfirm={() => handleDeleteProduct(record.id)}
+          >
+            <Button color="danger" variant="outlined">
+              Delete
+            </Button>
+          </Popconfirm>
+        </Space>
+      ),
+    },
+  ];
+
   return (
     <div style={{ padding: "24px" }}>
       <Title level={2}>Mahsulot Tafsilotlari</Title>
@@ -185,13 +212,29 @@ function ProductDetailPage() {
       <Table columns={typesColumn} dataSource={types} rowKey="id" />
 
       <div className="title-wrap">
-        <Title level={3}>Shu turkumdagi boshqa mahsulotlar</Title>
-        <Button type="primary">+ Add new product</Button>
+        <Title level={3}>Shu turkumga tegishli mahsulotlar</Title>
+        <Button
+          type="primary"
+          onClick={showDrawer}
+          disabled={types.length === 0 ? true : false}
+        >
+          + Add new product
+        </Button>
       </div>
       <Table
         columns={relatedProductsColumns}
         dataSource={product}
         rowKey="id"
+      />
+
+      <ProductDrawer
+        onClose={closeDrawer}
+        open={open}
+        getProducts={fetchProduct}
+        editingData={editingData}
+        setEditingData={setEditingData}
+        productId={id}
+        types={types}
       />
     </div>
   );

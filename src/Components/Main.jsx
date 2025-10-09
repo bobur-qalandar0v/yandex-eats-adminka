@@ -14,6 +14,7 @@ import { routes } from "../constants/routes";
 import { menusidebar } from "../constants/menusidebar";
 import Header from "./Header";
 import { NotFoundPage } from "../pages";
+
 const { Content, Footer, Sider } = Layout;
 
 function getItem(label, key, icon, children) {
@@ -43,7 +44,7 @@ const items = [
 function Main() {
   const location = useLocation();
 
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
 
   return (
     <>

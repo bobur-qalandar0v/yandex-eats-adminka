@@ -33,7 +33,7 @@ body,
   background-color: #f2f2f2;
 }
 
-.ant-form {
+.login-form {
   width: 300px;
   height: 350px;
   border-radius: 12px;
@@ -42,6 +42,19 @@ body,
   justify-content: center;
   flex-direction: column;
   background-color: #fff;
+}
+
+.product-form,
+.shop-form {
+  width: 100%;
+}
+
+.ant-form-item-label {
+  padding: 0 0 0 6 !important;
+}
+
+.ant-input-number {
+  width: 120px;
 }
 
 .ant-form-item {
@@ -63,4 +76,22 @@ body,
   align-items: center;
   justify-content: space-between;
   padding: 10px 20px 10px 0;
+}
+
+.btn-form-item {
+  display: flex;
+  justify-content: center;
+}
+
+.drawer-btn {
+  width: 150px;
+  padding: 20px;
+  font-size: 20px;
+  margin-top: 20px;
+}
+
+.ant-drawer-body {
+  display: flex;
+  align-items: start;
+  // justify-content: start;
 }

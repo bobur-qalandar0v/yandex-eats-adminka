@@ -45,6 +45,7 @@ function LoginPage() {
       }}
     >
       <Form
+        className="login-form"
         layout="vertical"
         onFinish={onFinish}
         autoComplete="off"
